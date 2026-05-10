@@ -3,7 +3,7 @@ import {
   LFO_WAVES, CURVE_NAMES, OSC_MODES,
   transposeToSemitones, semitonesToTranspose,
 } from './dx7.js';
-import { renderAlgoSVG, ALGO_CARRIERS } from './algorithms.js';
+import { renderAlgorithmSVG, ALGORITHMS } from './algorithms.js';
 
 const state = {
   patches: null,
@@ -178,7 +178,7 @@ function renderGlobalSection(patch) {
             <button class="algo-btn" id="algoNext">▶</button>
           </div>
           <div id="algoSvgWrapper" class="algo-svg-wrapper">
-            ${renderAlgoSVG(patch.algorithm)}
+            ${renderAlgorithmSVG(patch.algorithm)}
           </div>
         </div>
         <input type="hidden" id="algoHidden" value="${patch.algorithm + 1}" data-field="algorithm" data-offset="1">
@@ -210,7 +210,7 @@ function renderGlobalSection(patch) {
     const alg = Math.max(1, Math.min(32, alg1));
     numEl.textContent = alg;
     hiddenEl.value = alg;
-    document.getElementById('algoSvgWrapper').innerHTML = renderAlgoSVG(alg - 1);
+    document.getElementById('algoSvgWrapper').innerHTML = renderAlgorithmSVG(alg - 1);
     // Dispatch a change event so the main handler updates state
     hiddenEl.dispatchEvent(new Event('change', { bubbles: true }));
   }
@@ -228,7 +228,7 @@ function renderGlobalSection(patch) {
 // ── Operators tab ─────────────────────────────────────────────────────────
 
 function renderOperatorsTab(container, patch) {
-  const carriers = ALGO_CARRIERS[patch.algorithm] ?? [];
+  const carriers = ALGORITHMS[patch.algorithm]?.carriers ?? [];
   container.innerHTML = `<div class="op-grid">
     ${patch.operators.map((op, i) => renderOpCard(op, i, carriers.includes(i + 1))).join('')}
   </div>`;
@@ -516,7 +516,7 @@ function buildEnvelopePoints(rates, levels, w, h) {
 }
 
 function refreshCarrierBadges(algIdx) {
-  const carriers = ALGO_CARRIERS[algIdx] ?? [];
+  const carriers = ALGORITHMS[algIdx]?.carriers ?? [];
   document.querySelectorAll('.op-card').forEach((card, i) => {
     const opNum = i + 1;
     const isCarrier = carriers.includes(opNum);
